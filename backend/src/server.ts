@@ -1,22 +1,32 @@
-import express from 'express';
 import dotenv from 'dotenv';
+import path from 'path';
+
+// Force dotenv to look at the exact file path
+dotenv.config({ path: path.resolve(process.cwd(), '.env') });
+
+console.log("DEBUG: Checking directory:", process.cwd());
+console.log("DEBUG: Is JWT_SECRET loaded?", process.env.JWT_SECRET);
+import express from 'express';
 import cors from 'cors';
 import connectDB from './config/db.js';
 import transactionRoutes from './routes/transactionRoutes.js';
+import authRoutes from './routes/authRoutes.js'; 
 
-dotenv.config();
+
 
 const app = express();
 const PORT = process.env.PORT || 5000;
 
 app.use(cors());
 app.use(express.json());
-app.use('/api/transactions', transactionRoutes);
 
-// --- UPDATED STARTUP LOGIC ---
+// Routes
+app.use('/api/transactions', transactionRoutes);
+app.use('/api/auth', authRoutes); 
+
 const start = async () => {
   try {
-    await connectDB(); // Now the app waits for the DB to say "Hello!"
+    await connectDB(); 
     app.listen(PORT, () => {
       console.log(`Server running on port ${PORT}`);
     });
